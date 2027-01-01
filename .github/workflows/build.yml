@@ -12,14 +12,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Unpack zip
+      - name: Unpack source archive
         run: |
-          ZIP_FILE=$(ls titanoboa_m* *.zip 2>/dev/null | head -n 1)
-          unzip -o "$ZIP_FILE" -d unpacked
+          SOURCE_FILE=$(ls ronaldo_horror_V10_forge_1_20_1.jar titanoboa_m* *.zip 2>/dev/null | head -n 1)
+          unzip -o "$SOURCE_FILE" -d unpacked
           SRC_DIR=$(find unpacked -name "build.gradle" -printf '%h\n' | head -n 1)
           cp -r "$SRC_DIR"/. .
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.4'
       - name: Build jar
-        run: chmod +x gradlew && ./gradlew build --no-daemon
+        run: gradle build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: mod-jar
